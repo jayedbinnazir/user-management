@@ -1,0 +1,53 @@
+cat > .gitignore << 'EOF'
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+*.bin
+
+# Go workspace
+go.work
+go.work.sum
+
+# Dependency directories
+vendor/
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment files (sensitive data)
+.env
+.env.local
+.env.*.local
+.env.dev
+.env.test
+.env.prod
+
+# Build output
+/bin/
+/dist/
+/build/
+/tmp/
+
+# Coverage
+*.cover
+*.coverprofile
+coverage.out
+coverage.html
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+EOF
