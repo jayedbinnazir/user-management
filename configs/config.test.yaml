@@ -1,0 +1,13 @@
+server:
+  host: localhost
+  port: 8081
+
+database:
+  host: postgres-test
+  port: 5432
+  user: postgres
+  name: gin_users_test
+  dbssl: false
+
+jwt:
+  expires: 1h

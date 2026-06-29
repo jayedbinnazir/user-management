@@ -34,19 +34,13 @@ type DatabaseConfig struct {
 }
 
 func ConfigLoader() (*Config, error) {
-
-	// Default environment
 	env := os.Getenv("APP_ENV")
-
 	if env == "" {
 		env = "dev"
-		fmt.Println("⚠️ APP_ENV not set, defaulting to dev")
+		fmt.Println("APP_ENV not set, defaulting to dev")
 	}
 
-	// ==================================================
-	// 1. Base Config (config.yaml)
-	// ==================================================
-
+	// 1. Base config
 	viper.SetConfigName("config")
 	viper.SetConfigType("yaml")
 	viper.AddConfigPath("./configs")
@@ -55,67 +49,41 @@ func ConfigLoader() (*Config, error) {
 		return nil, fmt.Errorf("failed to read config.yaml: %w", err)
 	}
 
-	// ==================================================
-	// 2. Environment Specific YAML
-	// config.dev.yaml / config.prod.yaml
-	// ==================================================
-
+	// 2. Environment-specific yaml overlay
 	viper.SetConfigName("config." + env)
-
 	if err := viper.MergeInConfig(); err != nil {
-		fmt.Printf("⚠️ No environment yaml found for %s\n", env)
+		fmt.Printf("no environment yaml for %s, using base config\n", env)
 	}
 
-	// ==================================================
-	// 3. Load .env.dev / .env.prod
-	// ==================================================
-
+	// 3. Load .env.<env> file — values go into OS env only when not already set,
+	//    so actual OS env vars (injected by Docker/K8s) always win.
 	envFile := ".env." + env
-
 	envViper := viper.New()
-
 	envViper.SetConfigFile(envFile)
 	envViper.SetConfigType("env")
 
 	if err := envViper.ReadInConfig(); err != nil {
-		fmt.Printf("⚠️ No env file found: %s\n", envFile)
+		fmt.Printf("no env file %s\n", envFile)
 	} else {
-
-		// Merge all env file values into main viper
-
 		for _, key := range envViper.AllKeys() {
-			nestedKey := strings.ReplaceAll(strings.ToLower(key), "_", ".")
-			fmt.Println(nestedKey)
-			viper.Set(nestedKey, envViper.Get(key))
+			upperKey := strings.ToUpper(key)
+			if os.Getenv(upperKey) == "" {
+				os.Setenv(upperKey, envViper.GetString(key))
+			}
 		}
-
-		fmt.Printf("✅ Loaded %s\n", envFile)
+		fmt.Printf("loaded %s\n", envFile)
 	}
 
-	// // ==================================================
-	// // 4. Environment Variables Override Everything
-	// // ==================================================
-
-	viper.SetEnvKeyReplacer(
-		strings.NewReplacer(".", "_"),
-	)
-
+	// 4. OS env vars override everything (DATABASE_PASSWORD → database.password)
+	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	viper.AutomaticEnv()
 
-	// ==================================================
 	// 5. Unmarshal
-	// ==================================================
-
 	var cfg Config
-
 	if err := viper.Unmarshal(&cfg); err != nil {
-		return nil, fmt.Errorf(
-			"failed to unmarshal config: %w",
-			err,
-		)
+		return nil, fmt.Errorf("failed to unmarshal config: %w", err)
 	}
 
-	fmt.Println("✅ Configuration loaded successfully")
-
+	fmt.Println("configuration loaded successfully")
 	return &cfg, nil
 }

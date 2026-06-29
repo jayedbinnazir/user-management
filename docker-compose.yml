@@ -1,0 +1,52 @@
+# Default compose — runs the development environment.
+# Usage:
+#   dev:  docker compose -f docker-compose.dev.yml up --build
+#   prod: docker compose -f docker-compose.prod.yml up --build
+#   test: docker compose -f docker-compose.test.yml up --build --abort-on-container-exit
+
+services:
+
+  users-app:
+    image: users-api:dev
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.dev
+    env_file:
+      - .env.dev
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - gin-network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: users-postgres-dev
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: gin_users_dev
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - gin-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  gin-network:
+    driver: bridge

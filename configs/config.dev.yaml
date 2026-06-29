@@ -8,4 +8,7 @@ database:
   user: postgres
   password: postgres
   name: gin_users_dev
-  dbssl : false
+  dbssl: false
+
+jwt:
+  expires: 24h

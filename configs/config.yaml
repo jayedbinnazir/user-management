@@ -1,11 +1,13 @@
 server:
+  host: localhost
   port: 8080
 
 database:
   host: localhost
   port: 5432
   user: postgres
-  dbname: gin_users
-  dbssl : false
+  name: gin_users
+  dbssl: false
 
-
+jwt:
+  expires: 24h

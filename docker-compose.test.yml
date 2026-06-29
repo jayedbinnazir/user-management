@@ -1,0 +1,33 @@
+services:
+
+  users-app-test:
+    image: users-api:test
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.test
+    env_file:
+      - .env.test
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+    networks:
+      - gin-test-network
+
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: users-postgres-test
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: gin_users_test
+    networks:
+      - gin-test-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+networks:
+  gin-test-network:
+    driver: bridge
