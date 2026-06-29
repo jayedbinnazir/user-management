@@ -3,12 +3,39 @@ server:
   port: 8080
 
 database:
-  host: localhost
+  host: postgres
   port: 5432
   user: postgres
   password: postgres
   name: gin_users_dev
   dbssl: false
+
+redis:
+  host: redis
+  port: 6379
+  password: ""
+  db: 0
+
+session:
+  cookie_name: sid
+  max_age: 86400
+  secure: false
+  http_only: true
+  same_site: lax
+
+storage:
+  provider: local
+  local:
+    base_path: ./uploads
+    base_url: http://localhost/uploads
+
+oauth:
+  google:
+    redirect_url: http://localhost/api/v1/auth/oauth/google/callback
+  facebook:
+    redirect_url: http://localhost/api/v1/auth/oauth/facebook/callback
+  instagram:
+    redirect_url: http://localhost/api/v1/auth/oauth/instagram/callback
 
 jwt:
   expires: 24h

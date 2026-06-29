@@ -1,22 +1,35 @@
 services:
 
+  nginx:
+    image: nginx:alpine
+    container_name: users-nginx-dev
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./uploads:/app/uploads:ro
+    depends_on:
+      - users-app
+    networks:
+      - gin-network
+    restart: unless-stopped
+
   users-app:
     image: users-api:dev
-    # container_name: users-api-dev //for scaling need automated container name
     build:
       context: .
       dockerfile: docker/Dockerfile.dev
     env_file:
       - .env.dev
-    ports:
-      - "8080:8080"
     volumes:
       - .:/app
+    expose:
+      - "8080"
     restart: unless-stopped
-    stdin_open: true
-    tty: true
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     networks:
       - gin-network
@@ -32,7 +45,6 @@ services:
       POSTGRES_DB: gin_users_dev
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./migrations:/docker-entrypoint-initdb.d
     networks:
       - gin-network
     healthcheck:
@@ -42,12 +54,26 @@ services:
       retries: 5
     restart: unless-stopped
 
+  redis:
+    image: redis:7-alpine
+    container_name: users-redis-dev
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - gin-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
 volumes:
   postgres_data:
-  pgadmin_data:
-
+  redis_data:
 
 networks:
   gin-network:
     driver: bridge
-

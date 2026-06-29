@@ -11,3 +11,35 @@ database:
 
 jwt:
   expires: 24h
+
+redis:
+  host: localhost
+  port: 6379
+  password: ""
+  db: 0
+
+session:
+  cookie_name: sid
+  max_age: 86400   # 24h
+  secure: false
+  http_only: true
+  same_site: lax
+  domain: ""
+
+storage:
+  provider: local
+  local:
+    base_path: ./uploads
+    base_url: http://localhost:8080/uploads
+  s3:
+    bucket: ""
+    region: us-east-1
+    base_url: ""
+
+oauth:
+  google:
+    redirect_url: http://localhost:8080/api/v1/auth/oauth/google/callback
+  facebook:
+    redirect_url: http://localhost:8080/api/v1/auth/oauth/facebook/callback
+  instagram:
+    redirect_url: http://localhost:8080/api/v1/auth/oauth/instagram/callback

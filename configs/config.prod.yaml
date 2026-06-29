@@ -9,5 +9,30 @@ database:
   name: gin_users_prod
   dbssl: true
 
+redis:
+  host: redis
+  port: 6379
+  db: 0
+
+session:
+  cookie_name: sid
+  max_age: 86400
+  secure: true
+  http_only: true
+  same_site: lax
+
+storage:
+  provider: s3
+  s3:
+    region: us-east-1
+
+oauth:
+  google:
+    redirect_url: https://yourdomain.com/api/v1/auth/oauth/google/callback
+  facebook:
+    redirect_url: https://yourdomain.com/api/v1/auth/oauth/facebook/callback
+  instagram:
+    redirect_url: https://yourdomain.com/api/v1/auth/oauth/instagram/callback
+
 jwt:
   expires: 1h

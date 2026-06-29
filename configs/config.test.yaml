@@ -9,5 +9,23 @@ database:
   name: gin_users_test
   dbssl: false
 
+redis:
+  host: redis-test
+  port: 6379
+  db: 1
+
+session:
+  cookie_name: sid
+  max_age: 3600
+  secure: false
+  http_only: true
+  same_site: lax
+
+storage:
+  provider: local
+  local:
+    base_path: ./uploads_test
+    base_url: http://localhost:8081/uploads
+
 jwt:
   expires: 1h
